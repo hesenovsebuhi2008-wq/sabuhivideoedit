@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Studio — AZ / ENG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 px-4 py-3 flex items-center justify-between bg-slate-900/90 sticky top-0 z-10 backdrop-blur">
+    <div class="font-bold text-base sm:text-lg text-indigo-400">🎨 AI Studio</div>
+    <div class="flex items-center gap-2">
+      <button id="langBtn" onclick="toggleLang()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold border border-slate-700 transition">
+        AZ / ENG
+      </button>
+      <a href="mailto:sponsorluq@sizinemail.com?subject=Sponsorluq%20/%20Təklif" id="contactBtn" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition">
+        Əlaqə
+      </a>
+    </div>
+  </header>
+
+  <!-- Top Ad / Sponsor Space -->
+  <div class="max-w-3xl w-full mx-auto px-4 pt-4">
+    <div id="adTop" class="w-full py-3 px-4 rounded-xl border border-dashed border-slate-700 bg-slate-900/60 text-center text-xs text-slate-400">
+      Reklam / Sponsorluq yeri (Google AdSense və ya sponsor banneri)
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+    <h1 id="titleText" class="text-2xl sm:text-3xl font-bold text-center mb-2">
+      Mətni AI Şəklinə Çevir
+    </h1>
+    <p id="subtitleText" class="text-slate-400 text-center text-sm mb-6">
+      Təsviri yaz, süni intellekt saniyələr içində şəkil yaratsın. Qeydiyyatsız, pulsuz, birbaşa brauzerdə.
+    </p>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <textarea id="promptInput" rows="3"
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+        placeholder="Məsələn: Cute cat playing in a sunny park, 3D cartoon style... (İngiliscə yazsanız nəticə daha yaxşı olar)"></textarea>
+
+      <!-- Aspect Ratio -->
+      <div class="mt-3 flex gap-2">
+        <button type="button" onclick="setSize(1024, 1024, this)" class="size-btn flex-1 py-2 rounded-lg bg-indigo-600 text-xs font-semibold">1:1</button>
+        <button type="button" onclick="setSize(720, 1280, this)" class="size-btn flex-1 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">9:16 (Reels/TikTok)</button>
+        <button type="button" onclick="setSize(1280, 720, this)" class="size-btn flex-1 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold">16:9 (YouTube)</button>
+      </div>
+
+      <button id="generateBtn" onclick="generateImage()"
+        class="mt-4 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm transition">
+        Şəkil Yarat
+      </button>
+
+      <div id="statusBox" class="mt-4 text-center text-sm text-slate-400 hidden"></div>
+      <div id="resultBox" class="mt-4 flex flex-col items-center gap-3"></div>
+    </div>
+
+    <!-- Bottom Sponsor CTA -->
+    <div class="mt-6 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-center">
+      <p id="sponsorText" class="text-xs sm:text-sm text-slate-300 mb-3">
+        Reklam və ya sponsorluq üçün bizimlə birbaşa əlaqə saxlayın:
+      </p>
+      <a href="mailto:sponsorluq@sizinemail.com?subject=AI%20Studio%20Sponsorluq"
+         class="inline-block px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-amber-400 transition">
+        sponsorluq@sizinemail.com
+      </a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+    © 2026 AI Studio • <span id="footerNote">Cloudflare Pages & Pollinations AI ilə işləyir</span>
+  </footer>
+
+  <script>
+    let lang = "az";
+    let width = 1024;
+    let height = 1024;
+
+    const texts = {
+      az: {
+        title: "Mətni AI Şəklinə Çevir",
+        subtitle: "Təsviri yaz, süni intellekt saniyələr içində şəkil yaratsın. Qeydiyyatsız, pulsuz, birbaşa brauzerdə.",
+        placeholder: "Məsələn: Cute cat playing in a sunny park, 3D cartoon style... (İngiliscə yazsanız nəticə daha yaxşı olar)",
+        generate: "Şəkil Yarat",
+        contact: "Əlaqə",
+        loading: "Şəkil hazırlanır, zəhmət olmasa 5–10 saniyə gözləyin...",
+        empty: "Zəhmət olmasa əvvəlcə təsviri yazın.",
+        error: "Şəkil yüklənə bilmədi. Yenidən cəhd edin.",
+        download: "Şəkli Yadda Saxla",
+        adTop: "Reklam / Sponsorluq yeri (Google AdSense və ya sponsor banneri)",
+        sponsorText: "Reklam və ya sponsorluq üçün bizimlə birbaşa əlaqə saxlayın:",
+        footer: "Cloudflare Pages & Pollinations AI ilə işləyir"
+      },
+      en: {
+        title: "Turn Text into AI Image",
+        subtitle: "Describe your scene and let AI generate an image in seconds. No sign-up, free, in your browser.",
+        placeholder: "Example: A cute cat playing in a sunny park, 3D cartoon style...",
+        generate: "Generate Image",
+        contact: "Contact",
+        loading: "Generating image, please wait 5–10 seconds...",
+        empty: "Please enter a prompt first.",
+        error: "Could not load image. Please try again.",
+        download: "Download / Save Image",
+        adTop: "Ad / Sponsorship Space (Google AdSense or sponsor banner)",
+        sponsorText: "For ads or sponsorship inquiries, contact us directly:",
+        footer: "Powered by Cloudflare Pages & Pollinations AI"
+      }
+    };
+
+    function toggleLang() {
+      lang = lang === "az" ? "en" : "az";
+      const t = texts[lang];
+      document.getElementById("titleText").textContent = t.title;
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("promptInput").placeholder = t.placeholder;
+      document.getElementById("generateBtn").textContent = t.generate;
+      document.getElementById("contactBtn").textContent = t.contact;
+      document.getElementById("adTop").textContent = t.adTop;
+      document.getElementById("sponsorText").textContent = t.sponsorText;
+      document.getElementById("footerNote").textContent = t.footer;
+    }
+
+    function setSize(w, h, btn) {
+      width = w;
+      height = h;
+      document.querySelectorAll(".size-btn").forEach(b => {
+        b.className = "size-btn flex-1 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold";
+      });
+      btn.className = "size-btn flex-1 py-2 rounded-lg bg-indigo-600 text-xs font-semibold";
+    }
+
+    function generateImage() {
+      const prompt = document.getElementById("promptInput").value.trim();
+      const statusBox = document.getElementById("statusBox");
+      const resultBox = document.getElementById("resultBox");
+      const btn = document.getElementById("generateBtn");
+      const t = texts[lang];
+
+      if (!prompt) {
+        statusBox.textContent = t.empty;
+        statusBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      statusBox.textContent = t.loading;
+      statusBox.classList.remove("hidden");
+      resultBox.innerHTML = "";
+
+      const seed = Math.floor(Math.random() * 1000000);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${width}&height=${height}&seed=${seed}&nologo=true`;
+
+      const img = new Image();
+      img.className = "rounded-xl max-w-full border border-slate-700 shadow-lg";
+      img.alt = prompt;
+
+      img.onload = () => {
+        statusBox.classList.add("hidden");
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.className = "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition";
+        link.textContent = t.download;
+
+        resultBox.appendChild(img);
+        resultBox.appendChild(link);
+      };
+
+      img.onerror = () => {
+        statusBox.textContent = t.error;
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      };
+
+      img.src = url;
+    }
+  </script>
+</body>
+</html>
